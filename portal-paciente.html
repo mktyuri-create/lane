@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Jornada — Área do Paciente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+<link rel="icon" href="assets/profile.jpg">
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <img src="assets/profile.jpg" alt="">
+      <div><b>Minha Jornada</b><br><small>Área do Paciente</small></div>
+    </div>
+    <nav>
+      <a class="active" onclick="go('inicio',this)"><span class="i">🏠</span> Início</a>
+      <a onclick="go('evolucao',this)"><span class="i">📈</span> Minha evolução</a>
+      <a onclick="go('consultas',this)"><span class="i">📅</span> Consultas</a>
+      <a onclick="go('humor',this)"><span class="i">🌤️</span> Diário de humor</a>
+      <a onclick="go('pensamentos',this)"><span class="i">💭</span> Registro de pensamentos</a>
+      <a onclick="go('tarefas',this)"><span class="i">✅</span> Tarefas</a>
+      <a onclick="go('conquistas',this)"><span class="i">🏆</span> Conquistas</a>
+      <a onclick="go('recibos',this)"><span class="i">🧾</span> Recibos</a>
+    </nav>
+    <div class="logout"><a onclick="logout()"><span class="i">↩️</span> Sair</a></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="flex gap">
+        <button class="mtoggle" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+        <h1 id="titulo">Início</h1>
+      </div>
+      <div class="user"><span id="ola" class="muted"></span><div class="av" id="av">M</div></div>
+    </div>
+    <div class="content">
+
+      <!-- INÍCIO -->
+      <div class="view active" id="v-inicio">
+        <div class="panel mb" style="background:linear-gradient(150deg,#c96a36,#a8531f);color:#fff;border:none">
+          <h3 style="color:#fff"><span class="t">👋 Olá, <span id="nomeHero"></span></span></h3>
+          <p style="opacity:.95;max-width:620px">Que bom te ver por aqui. Este é o seu espaço para acompanhar sua jornada terapêutica entre as sessões. Pequenos registros, grandes mudanças.</p>
+        </div>
+        <div class="grid g4 mb">
+          <div class="stat terra"><div class="ic">📅</div><div class="lbl">Próxima consulta</div><div class="val" id="kpiProx" style="font-size:1.3rem">—</div><div class="sub" id="kpiProxSub"></div></div>
+          <div class="stat green"><div class="ic">✅</div><div class="lbl">Tarefas concluídas</div><div class="val" id="kpiTar">0</div><div class="sub">no seu plano atual</div></div>
+          <div class="stat blue"><div class="ic">🌤️</div><div class="lbl">Humor médio (7 dias)</div><div class="val" id="kpiHum">—</div><div class="sub">de 0 a 10</div></div>
+          <div class="stat"><div class="ic">📈</div><div class="lbl">Sessões realizadas</div><div class="val" id="kpiSes">0</div><div class="sub">desde o início</div></div>
+        </div>
+        <div class="grid g2">
+          <div class="panel">
+            <h3><span class="t">✅ Tarefas para esta semana</span></h3>
+            <div id="homeTarefas"></div>
+          </div>
+          <div class="panel">
+            <h3><span class="t">🌤️ Seu humor recente</span></h3>
+            <div class="mood" id="homeMood" style="margin-bottom:24px"></div>
+            <button class="btn btn-ghost" onclick="document.querySelector('[onclick*=humor]').click()" style="font-size:.85rem;padding:.6rem 1.2rem">Registrar humor de hoje</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVOLUÇÃO -->
+      <div class="view" id="v-evolucao">
+        <div class="grid g3 mb">
+          <div class="stat terra"><div class="ic">🗓️</div><div class="lbl">Em terapia desde</div><div class="val" id="evoInicio" style="font-size:1.3rem">—</div></div>
+          <div class="stat green"><div class="ic">📈</div><div class="lbl">Sessões realizadas</div><div class="val" id="evoSes">0</div></div>
+          <div class="stat blue"><div class="ic">🎯</div><div class="lbl">Adesão às tarefas</div><div class="val" id="evoAdesao">0%</div></div>
+        </div>
+        <div class="panel mb">
+          <h3><span class="t">📊 Evolução do humor ao longo do tempo</span></h3>
+          <div class="mood" id="evoMood" style="height:160px;margin-bottom:24px"></div>
+          <p class="muted">Cada barra representa um registro do seu diário de humor. Acompanhar esses dados ajuda você e a Jocelane a perceberem padrões e avanços.</p>
+        </div>
+        <div class="panel">
+          <h3><span class="t">🌿 Linha do tempo do tratamento</span></h3>
+          <div class="tl" id="evoTimeline"></div>
+        </div>
+      </div>
+
+      <!-- CONSULTAS -->
+      <div class="view" id="v-consultas">
+        <div class="panel">
+          <h3><span class="t">📅 Minhas consultas</span></h3>
+          <table><thead><tr><th>Data</th><th>Dia</th><th>Hora</th><th>Modalidade</th><th>Situação</th></tr></thead>
+          <tbody id="tbConsultas"></tbody></table>
+        </div>
+      </div>
+
+      <!-- HUMOR -->
+      <div class="view" id="v-humor">
+        <div class="grid g2">
+          <div class="panel">
+            <h3><span class="t">🌤️ Como você está hoje?</span></h3>
+            <p class="muted mb">Registre seu nível de humor de 0 (muito difícil) a 10 (muito bem).</p>
+            <div class="field"><label>Nível de humor: <b id="moodVal">5</b></label>
+              <input type="range" id="moodRange" min="0" max="10" value="5" oninput="moodVal.textContent=this.value" style="width:100%"></div>
+            <div class="field"><label>Quer registrar algo sobre o dia? (opcional)</label>
+              <textarea id="moodNota" placeholder="O que aconteceu, como você se sentiu..."></textarea></div>
+            <button class="btn btn-primary" onclick="salvarHumor()">Salvar registro</button>
+          </div>
+          <div class="panel">
+            <h3><span class="t">📈 Seus registros</span></h3>
+            <div class="mood" id="humorMood" style="height:150px;margin-bottom:26px"></div>
+            <div id="humorLista" style="max-height:240px;overflow:auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PENSAMENTOS -->
+      <div class="view" id="v-pensamentos">
+        <div class="grid g2">
+          <div class="panel">
+            <h3><span class="t">💭 Registro de Pensamentos (RPD)</span></h3>
+            <p class="muted mb">Ferramenta central da TCC: registre uma situação e o pensamento automático que ela gerou. Depois, busque uma visão alternativa mais equilibrada.</p>
+            <div class="field"><label>Situação</label><input id="pSit" placeholder="O que aconteceu?"></div>
+            <div class="field"><label>Pensamento automático</label><input id="pPen" placeholder="O que passou pela sua cabeça?"></div>
+            <div class="field"><label>Emoção e intensidade</label><input id="pEmo" placeholder="Ex.: Ansiedade (8/10)"></div>
+            <div class="field"><label>Pensamento alternativo / mais equilibrado</label><textarea id="pAlt" placeholder="Há outra forma de enxergar isso?"></textarea></div>
+            <button class="btn btn-primary" onclick="salvarPensamento()">Salvar registro</button>
+          </div>
+          <div class="panel">
+            <h3><span class="t">🗂️ Seus registros</span></h3>
+            <div id="pensLista" style="max-height:520px;overflow:auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAREFAS -->
+      <div class="view" id="v-tarefas">
+        <div class="panel">
+          <h3><span class="t">✅ Tarefas entre sessões</span></h3>
+          <p class="muted mb">Tarefas combinadas com a Jocelane. Marcar como concluída fortalece o seu progresso — a adesão é o maior preditor de resultado na TCC.</p>
+          <div id="tarefasLista"></div>
+        </div>
+      </div>
+
+      <!-- CONQUISTAS -->
+      <div class="view" id="v-conquistas">
+        <div class="grid g2">
+          <div class="panel">
+            <h3><span class="t">🏆 Diário de conquistas</span></h3>
+            <p class="muted mb">Colecione evidências positivas sobre você. Cada conquista é uma prova contra as crenças negativas — essencial para fortalecer a autoestima.</p>
+            <div class="field"><label>Registrar uma conquista</label><textarea id="conqTxt" placeholder="Algo de que você se orgulha, por menor que pareça..."></textarea></div>
+            <button class="btn btn-primary" onclick="salvarConquista()">Adicionar conquista</button>
+          </div>
+          <div class="panel">
+            <h3><span class="t">🌟 Suas evidências positivas</span></h3>
+            <div class="tl" id="conqLista"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECIBOS -->
+      <div class="view" id="v-recibos">
+        <div class="panel">
+          <h3><span class="t">🧾 Meus recibos</span></h3>
+          <p class="muted mb">Recibos das sessões pagas, disponíveis para reembolso junto ao seu plano de saúde ou Imposto de Renda.</p>
+          <table><thead><tr><th>Nº</th><th>Data</th><th>Referente</th><th>Valor</th><th></th></tr></thead>
+          <tbody id="tbRecibos"></tbody></table>
+          <div id="recVazio" class="empty" style="display:none"><div class="e">🧾</div>Ainda não há recibos emitidos. Assim que uma sessão for paga e a Jocelane emitir o recibo, ele aparecerá aqui.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+const S = Session.requer("paciente");
+let PID, paciente, consultas=[], humor=[], pensamentos=[], tarefas=[], conquistas=[], anotacoes=[], recibos=[];
+
+document.getElementById("av").textContent = (S?.nome||"P").charAt(0);
+document.getElementById("ola").textContent = S?.nome || "";
+
+const titulos={inicio:"Início",evolucao:"Minha evolução",consultas:"Consultas",humor:"Diário de humor",pensamentos:"Registro de pensamentos",tarefas:"Tarefas",conquistas:"Conquistas",recibos:"Recibos"};
+function go(v,el){
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  document.getElementById("v-"+v).classList.add("active");
+  document.querySelectorAll(".side nav a").forEach(a=>a.classList.remove("active"));
+  if(el)el.classList.add("active");
+  document.getElementById("titulo").textContent=titulos[v];
+  document.getElementById("side").classList.remove("open");
+}
+
+async function carregar(){
+  PID = S.id;
+  paciente = (await api("getPaciente",{id:PID})).data;
+  consultas = (await api("getConsultas",{pacienteId:PID})).data || [];
+  humor = (await api("getHumor",{pacienteId:PID})).data || [];
+  pensamentos = (await api("getPensamentos",{pacienteId:PID})).data || [];
+  tarefas = (await api("getTarefas",{pacienteId:PID})).data || [];
+  conquistas = (await api("getConquistas",{pacienteId:PID})).data || [];
+  anotacoes = (await api("getAnotacoes",{pacienteId:PID})).data || [];
+  recibos = ((await api("getRecibos",{})).data || []).filter(r=>r.pacienteId===PID);
+  render();
+}
+
+function render(){
+  document.getElementById("nomeHero").textContent = (paciente?.nome||"").split(" ")[0];
+  // KPIs
+  const futuras = consultas.filter(c=>c.status==="Agendada").sort((a,b)=>a.data.localeCompare(b.data));
+  const prox = futuras[0];
+  document.getElementById("kpiProx").textContent = prox? fmtData(prox.data) : "Sem agendamento";
+  document.getElementById("kpiProxSub").textContent = prox? `${diaSemana(prox.data)} · ${prox.hora} · ${prox.modalidade}` : "";
+  const tarFeitas = tarefas.filter(t=>t.feita).length;
+  document.getElementById("kpiTar").textContent = `${tarFeitas}/${tarefas.length}`;
+  const h7 = humor.slice(-7);
+  document.getElementById("kpiHum").textContent = h7.length? (h7.reduce((s,h)=>s+h.nivel,0)/h7.length).toFixed(1) : "—";
+  document.getElementById("kpiSes").textContent = consultas.filter(c=>c.status==="Realizada").length;
+  // home tarefas
+  document.getElementById("homeTarefas").innerHTML = tarefas.length? tarefas.map(t=>tarefaLi(t)).join("") : "<p class='muted'>Nenhuma tarefa no momento.</p>";
+  // home mood
+  renderMood("homeMood", humor.slice(-7));
+  // evolução
+  document.getElementById("evoInicio").textContent = paciente?.inicio? fmtData(paciente.inicio):"—";
+  document.getElementById("evoSes").textContent = consultas.filter(c=>c.status==="Realizada").length;
+  document.getElementById("evoAdesao").textContent = tarefas.length? Math.round(tarFeitas/tarefas.length*100)+"%":"—";
+  renderMood("evoMood", humor);
+  document.getElementById("evoTimeline").innerHTML = timeline();
+  // consultas
+  document.getElementById("tbConsultas").innerHTML = consultas.sort((a,b)=>b.data.localeCompare(a.data)).map(c=>`
+    <tr><td><b>${fmtData(c.data)}</b></td><td>${diaSemana(c.data)}</td><td>${c.hora}</td><td>${c.modalidade}</td>
+    <td>${badgeConsulta(c.status)}</td></tr>`).join("");
+  // humor view
+  renderMood("humorMood", humor);
+  document.getElementById("humorLista").innerHTML = [...humor].reverse().map(h=>`
+    <div class="li"><div class="txt"><b>${h.nivel}/10</b> · <span class="muted">${fmtData(h.data)}</span><br><span class="muted">${escapeHtml(h.nota||"")}</span></div></div>`).join("") || "<p class='muted'>Sem registros ainda.</p>";
+  // pensamentos
+  document.getElementById("pensLista").innerHTML = [...pensamentos].reverse().map(r=>`
+    <div class="panel mb" style="background:var(--cream);padding:14px">
+      <div class="dt" style="font-size:.72rem;color:var(--terra);font-weight:600">${fmtData(r.data)}</div>
+      <p style="font-size:.86rem"><b>Situação:</b> ${escapeHtml(r.situacao)}</p>
+      <p style="font-size:.86rem"><b>Pensamento:</b> ${escapeHtml(r.pensamento)}</p>
+      <p style="font-size:.86rem"><b>Emoção:</b> ${escapeHtml(r.emocao)}</p>
+      <p style="font-size:.86rem;color:var(--green)"><b>Alternativa:</b> ${escapeHtml(r.alternativa)}</p>
+    </div>`).join("") || "<p class='muted'>Nenhum registro ainda.</p>";
+  // tarefas
+  document.getElementById("tarefasLista").innerHTML = tarefas.length? tarefas.map(t=>tarefaLi(t)).join("") : "<p class='muted'>Nenhuma tarefa no momento.</p>";
+  // conquistas
+  document.getElementById("conqLista").innerHTML = [...conquistas].reverse().map(k=>`
+    <div class="tl-item"><div class="dt">${fmtData(k.data)}</div><p>${escapeHtml(k.texto)}</p></div>`).join("") || "<p class='muted'>Comece registrando sua primeira conquista 🌱</p>";
+  // recibos
+  const tb=document.getElementById("tbRecibos");
+  if(recibos.length){ document.getElementById("recVazio").style.display="none";
+    tb.innerHTML = recibos.map(r=>`<tr><td>#${String(r.numero).padStart(4,"0")}</td><td>${fmtData(r.data)}</td><td>${escapeHtml(r.referente||"Psicoterapia")}</td><td><b>${BRL(r.valor)}</b></td>
+      <td><button class="btn btn-ghost" style="padding:.4rem .9rem;font-size:.8rem" onclick='imprimirRecibo(${JSON.stringify(r)})'>Baixar</button></td></tr>`).join("");
+  } else { tb.innerHTML=""; document.getElementById("recVazio").style.display="block"; }
+}
+
+function tarefaLi(t){
+  const venc = !t.feita && t.prazo < hoje();
+  return `<div class="li ${t.feita?'done':''}">
+    <div class="ck ${t.feita?'done':''}" onclick="toggleTar('${t.id}')">${t.feita?'✓':''}</div>
+    <div class="txt">${escapeHtml(t.titulo)}<br><span class="meta">${t.feita?'Concluída':(venc?'⚠️ Atrasada · ':'Até ')+fmtData(t.prazo)}</span></div>
+  </div>`;
+}
+async function toggleTar(id){ await api("toggleTarefa",{id}); tarefas=(await api("getTarefas",{pacienteId:PID})).data; render(); }
+
+function renderMood(el,arr){
+  const c=document.getElementById(el); if(!arr.length){c.innerHTML="<p class='muted'>Sem registros.</p>";return;}
+  c.innerHTML = arr.map(h=>`<div class="bar" style="height:${h.nivel*10}%" title="${h.nivel}/10 · ${fmtData(h.data)}"><small>${fmtData(h.data).slice(0,5)}</small></div>`).join("");
+}
+function badgeConsulta(s){ return s==="Realizada"?'<span class="badge2 b-green">Realizada</span>': s==="Agendada"?'<span class="badge2 b-blue">Agendada</span>':'<span class="badge2 b-gray">'+s+'</span>'; }
+function timeline(){
+  const ev=[];
+  if(paciente?.inicio) ev.push({data:paciente.inicio,t:"Início do acompanhamento",d:paciente.motivoConsulta||""});
+  anotacoes.forEach(a=>ev.push({data:a.data,t:a.titulo,d:"Sessão registrada pela psicóloga."}));
+  conquistas.forEach(k=>ev.push({data:k.data,t:"🏆 Conquista",d:k.texto}));
+  ev.sort((a,b)=>b.data.localeCompare(a.data));
+  return ev.map(e=>`<div class="tl-item"><div class="dt">${fmtData(e.data)}</div><h4>${escapeHtml(e.t)}</h4><p>${escapeHtml(e.d)}</p></div>`).join("");
+}
+
+async function salvarHumor(){
+  await api("addHumor",{pacienteId:PID,data:hoje(),nivel:+moodRange.value,nota:moodNota.value.trim()});
+  moodNota.value=""; moodRange.value=5; moodVal.textContent="5";
+  humor=(await api("getHumor",{pacienteId:PID})).data; render(); toast("Humor registrado 🌤️");
+}
+async function salvarPensamento(){
+  if(!pSit.value.trim()) return toast("Descreva a situação.");
+  await api("addPensamento",{pacienteId:PID,data:hoje(),situacao:pSit.value.trim(),pensamento:pPen.value.trim(),emocao:pEmo.value.trim(),alternativa:pAlt.value.trim()});
+  [pSit,pPen,pEmo,pAlt].forEach(i=>i.value="");
+  pensamentos=(await api("getPensamentos",{pacienteId:PID})).data; render(); toast("Registro salvo 💭");
+}
+async function salvarConquista(){
+  if(!conqTxt.value.trim()) return toast("Escreva sua conquista.");
+  const db=Store.read(); db.conquistas.push({id:Math.random().toString(36).slice(2,9),pacienteId:PID,data:hoje(),texto:conqTxt.value.trim()}); Store.write(db);
+  conqTxt.value=""; conquistas=(await api("getConquistas",{pacienteId:PID})).data; render(); toast("Conquista registrada 🏆");
+}
+carregar();
+</script>
+</body>
+</html>

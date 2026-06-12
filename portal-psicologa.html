@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultório — Área da Psicóloga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+<link rel="icon" href="assets/profile.jpg">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <img src="assets/profile.jpg" alt="">
+      <div><b>Meu Consultório</b><br><small>Jocelane Kadja</small></div>
+    </div>
+    <nav>
+      <a class="active" onclick="go('inicio',this)"><span class="i">📊</span> Visão geral</a>
+      <a onclick="go('agenda',this)"><span class="i">📅</span> Agenda</a>
+      <a onclick="go('pacientes',this)"><span class="i">👥</span> Pacientes</a>
+      <a onclick="go('prontuario',this)"><span class="i">📋</span> Prontuário</a>
+      <a onclick="go('financeiro',this)"><span class="i">💰</span> Financeiro</a>
+      <a onclick="go('recibos',this)"><span class="i">🧾</span> Recibos</a>
+      <a onclick="go('relatorios',this)"><span class="i">📈</span> Relatórios</a>
+    </nav>
+    <div class="logout"><a onclick="logout()"><span class="i">↩️</span> Sair</a></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="flex gap">
+        <button class="mtoggle" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+        <h1 id="titulo">Visão geral</h1>
+      </div>
+      <div class="user"><span class="muted">Jocelane Kadja · CRP 13/8243</span><div class="av">J</div></div>
+    </div>
+    <div class="content">
+
+      <!-- VISÃO GERAL -->
+      <div class="view active" id="v-inicio">
+        <div class="grid g4 mb">
+          <div class="stat green"><div class="ic">💚</div><div class="lbl">Receita do mês</div><div class="val" id="kReceita">—</div><div class="sub">entradas confirmadas</div></div>
+          <div class="stat red"><div class="ic">💸</div><div class="lbl">Despesas do mês</div><div class="val" id="kDespesa">—</div><div class="sub">saídas registradas</div></div>
+          <div class="stat terra"><div class="ic">📈</div><div class="lbl">Saldo do mês</div><div class="val" id="kSaldo">—</div><div class="sub">receita − despesa</div></div>
+          <div class="stat blue"><div class="ic">👥</div><div class="lbl">Pacientes ativos</div><div class="val" id="kPac">0</div><div class="sub">em acompanhamento</div></div>
+        </div>
+        <div class="grid g2 mb">
+          <div class="panel">
+            <h3><span class="t">📅 Próximas consultas</span></h3>
+            <table><thead><tr><th>Data</th><th>Hora</th><th>Paciente</th><th>Modal.</th><th>Pgto</th></tr></thead><tbody id="homeAgenda"></tbody></table>
+          </div>
+          <div class="panel">
+            <h3><span class="t">⚠️ Pendências financeiras</span></h3>
+            <table><thead><tr><th>Paciente</th><th>Data</th><th>Valor</th><th></th></tr></thead><tbody id="homePend"></tbody></table>
+            <div id="semPend" class="empty" style="display:none;padding:24px"><div class="e">✅</div>Sem pendências. Tudo em dia!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENDA -->
+      <div class="view" id="v-agenda">
+        <div class="flex between wrap mb">
+          <div class="seg">
+            <button class="on" onclick="filtraAgenda('todas',this)">Todas</button>
+            <button onclick="filtraAgenda('Agendada',this)">Agendadas</button>
+            <button onclick="filtraAgenda('Realizada',this)">Realizadas</button>
+          </div>
+          <button class="btn btn-primary" onclick="modalConsulta()">+ Nova consulta</button>
+        </div>
+        <div class="panel">
+          <table><thead><tr><th>Data</th><th>Dia</th><th>Hora</th><th>Paciente</th><th>Modalidade</th><th>Valor</th><th>Status</th><th>Pgto</th><th></th></tr></thead>
+          <tbody id="tbAgenda"></tbody></table>
+        </div>
+      </div>
+
+      <!-- PACIENTES -->
+      <div class="view" id="v-pacientes">
+        <div class="flex between mb">
+          <input id="buscaPac" placeholder="🔎 Buscar paciente..." style="max-width:300px;padding:.7rem 1rem;border:1.5px solid var(--line);border-radius:12px" oninput="render()">
+          <button class="btn btn-primary" onclick="modalPaciente()">+ Novo paciente</button>
+        </div>
+        <div class="grid g3" id="cardsPac"></div>
+      </div>
+
+      <!-- PRONTUÁRIO -->
+      <div class="view" id="v-prontuario">
+        <div class="panel mb">
+          <div class="field"><label>Selecione o paciente</label>
+            <select id="selPront" onchange="abrePront()"></select></div>
+        </div>
+        <div id="prontConteudo"></div>
+      </div>
+
+      <!-- FINANCEIRO -->
+      <div class="view" id="v-financeiro">
+        <div class="grid g3 mb">
+          <div class="stat green"><div class="ic">💚</div><div class="lbl">Total entradas</div><div class="val" id="finEnt">—</div></div>
+          <div class="stat red"><div class="ic">💸</div><div class="lbl">Total saídas</div><div class="val" id="finSai">—</div></div>
+          <div class="stat terra"><div class="ic">📊</div><div class="lbl">Saldo geral</div><div class="val" id="finSaldo">—</div></div>
+        </div>
+        <div class="flex between mb">
+          <div class="seg">
+            <button class="on" onclick="filtraFin('todas',this)">Tudo</button>
+            <button onclick="filtraFin('entrada',this)">Entradas</button>
+            <button onclick="filtraFin('saida',this)">Saídas</button>
+          </div>
+          <button class="btn btn-primary" onclick="modalFin()">+ Lançamento</button>
+        </div>
+        <div class="panel">
+          <table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th></tr></thead>
+          <tbody id="tbFin"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RECIBOS -->
+      <div class="view" id="v-recibos">
+        <div class="grid g2 mb">
+          <div class="panel">
+            <h3><span class="t">🧾 Emitir novo recibo</span></h3>
+            <div class="field"><label>Paciente / pagador</label><select id="recPac" onchange="preencheRec()"></select></div>
+            <div class="row2">
+              <div class="field"><label>CPF do pagador (opcional)</label><input id="recCpf" placeholder="000.000.000-00"></div>
+              <div class="field"><label>Valor</label><input id="recValor" type="number" step="0.01" placeholder="150.00"></div>
+            </div>
+            <div class="field"><label>Referente a</label><input id="recRef" value="Serviços de psicoterapia"></div>
+            <div class="row2">
+              <div class="field"><label>Competência</label><input id="recComp" placeholder="Junho/2026"></div>
+              <div class="field"><label>Data de emissão</label><input id="recData" type="date"></div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="emitirRecibo()">Gerar e emitir recibo</button>
+            <p class="muted mt" style="font-size:.78rem">💡 Lembrete: a emissão oficial do recibo de saúde também deve ser feita pelo app <b>Receita Saúde</b> (Receita Federal), obrigatório desde 2025.</p>
+          </div>
+          <div class="panel">
+            <h3><span class="t">📁 Recibos emitidos</span></h3>
+            <table><thead><tr><th>Nº</th><th>Data</th><th>Pagador</th><th>Valor</th><th></th></tr></thead><tbody id="tbRec"></tbody></table>
+            <div id="recVazio2" class="empty" style="display:none;padding:24px"><div class="e">🧾</div>Nenhum recibo emitido ainda.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RELATÓRIOS -->
+      <div class="view" id="v-relatorios">
+        <div class="grid g4 mb">
+          <div class="stat green"><div class="ic">💰</div><div class="lbl">Faturamento total</div><div class="val" id="rFat">—</div></div>
+          <div class="stat blue"><div class="ic">📅</div><div class="lbl">Sessões realizadas</div><div class="val" id="rSes">0</div></div>
+          <div class="stat terra"><div class="ic">🎟️</div><div class="lbl">Ticket médio</div><div class="val" id="rTicket">—</div></div>
+          <div class="stat"><div class="ic">⚠️</div><div class="lbl">A receber</div><div class="val" id="rReceber">—</div></div>
+        </div>
+        <div class="panel mb">
+          <h3><span class="t">📊 Receita por mês</span></h3>
+          <div class="mood" id="rChart" style="height:180px;margin-bottom:26px"></div>
+        </div>
+        <div class="grid g2">
+          <div class="panel">
+            <h3><span class="t">🏆 Pacientes por faturamento</span></h3>
+            <table><thead><tr><th>Paciente</th><th>Sessões</th><th>Total</th></tr></thead><tbody id="rTop"></tbody></table>
+          </div>
+          <div class="panel">
+            <h3><span class="t">📑 Imposto de Renda — por pagador</span></h3>
+            <p class="muted mb" style="font-size:.82rem">Soma anual recebida por paciente — útil para o Carnê-Leão e a declaração.</p>
+            <table><thead><tr><th>Pagador</th><th>Total no ano</th></tr></thead><tbody id="rIR"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+
+<script src="assets/app.js"></script>
+<script>
+const S = Session.requer("psicologa");
+let pacientes=[], consultas=[], financeiro=[], recibos=[], anotacoes=[];
+let fAgenda="todas", fFin="todas";
+
+const titulos={inicio:"Visão geral",agenda:"Agenda",pacientes:"Pacientes",prontuario:"Prontuário",financeiro:"Financeiro",recibos:"Recibos",relatorios:"Relatórios"};
+function go(v,el){
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  document.getElementById("v-"+v).classList.add("active");
+  document.querySelectorAll(".side nav a").forEach(a=>a.classList.remove("active"));
+  if(el)el.classList.add("active");
+  document.getElementById("titulo").textContent=titulos[v];
+  document.getElementById("side").classList.remove("open");
+}
+const nomePac = id => (pacientes.find(p=>p.id===id)||{}).nome || "—";
+const mesAtual = ()=> hoje().slice(0,7);
+
+async function carregar(){
+  pacientes=(await api("getPacientes",{})).data||[];
+  consultas=(await api("getConsultas",{})).data||[];
+  financeiro=(await api("getFinanceiro",{})).data||[];
+  recibos=(await api("getRecibos",{})).data||[];
+  anotacoes=(await api("getAnotacoes",{})).data||[];
+  document.getElementById("recData").value=hoje();
+  render();
+}
+
+function render(){
+  const mes=mesAtual();
+  const entMes=financeiro.filter(f=>f.tipo==="entrada"&&f.data.startsWith(mes)).reduce((s,f)=>s+f.valor,0);
+  const saiMes=financeiro.filter(f=>f.tipo==="saida"&&f.data.startsWith(mes)).reduce((s,f)=>s+f.valor,0);
+  document.getElementById("kReceita").textContent=BRL(entMes);
+  document.getElementById("kDespesa").textContent=BRL(saiMes);
+  document.getElementById("kSaldo").textContent=BRL(entMes-saiMes);
+  document.getElementById("kPac").textContent=pacientes.filter(p=>p.status==="Ativo").length;
+
+  // home agenda
+  const futuras=consultas.filter(c=>c.status==="Agendada").sort((a,b)=>a.data.localeCompare(b.data)).slice(0,6);
+  document.getElementById("homeAgenda").innerHTML=futuras.map(c=>`<tr><td><b>${fmtData(c.data)}</b></td><td>${c.hora}</td><td>${nomePac(c.pacienteId)}</td><td>${c.modalidade}</td><td>${c.pago?'<span class="badge2 b-green">Pago</span>':'<span class="badge2 b-amber">Pendente</span>'}</td></tr>`).join("")||"<tr><td colspan=5 class='muted'>Sem consultas agendadas.</td></tr>";
+  // home pendências
+  const pend=consultas.filter(c=>!c.pago&&c.status!=="Cancelada");
+  const hp=document.getElementById("homePend");
+  if(pend.length){document.getElementById("semPend").style.display="none";
+    hp.innerHTML=pend.map(c=>`<tr><td>${nomePac(c.pacienteId)}</td><td>${fmtData(c.data)}</td><td><b>${BRL(c.valor)}</b></td><td><button class="btn btn-ghost" style="padding:.35rem .8rem;font-size:.78rem" onclick="marcarPago('${c.id}')">Receber</button></td></tr>`).join("");
+  }else{hp.innerHTML="";document.getElementById("semPend").style.display="block";}
+
+  // agenda
+  let ag=[...consultas].sort((a,b)=>b.data.localeCompare(a.data));
+  if(fAgenda!=="todas")ag=ag.filter(c=>c.status===fAgenda);
+  document.getElementById("tbAgenda").innerHTML=ag.map(c=>`<tr>
+    <td><b>${fmtData(c.data)}</b></td><td>${diaSemana(c.data)}</td><td>${c.hora}</td><td>${nomePac(c.pacienteId)}</td><td>${c.modalidade}</td><td>${BRL(c.valor)}</td>
+    <td>${badgeC(c.status)}</td>
+    <td>${c.pago?'<span class="badge2 b-green">Pago</span>':`<button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.74rem" onclick="marcarPago('${c.id}')">Receber</button>`}</td>
+    <td>${c.status==="Agendada"?`<button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.74rem" onclick="marcarRealizada('${c.id}')">✓ Realizada</button>`:''}</td></tr>`).join("")||"<tr><td colspan=9 class='muted'>Nenhuma consulta.</td></tr>";
+
+  // pacientes
+  const q=(document.getElementById("buscaPac")?.value||"").toLowerCase();
+  document.getElementById("cardsPac").innerHTML=pacientes.filter(p=>p.nome.toLowerCase().includes(q)).map(p=>{
+    const ses=consultas.filter(c=>c.pacienteId===p.id&&c.status==="Realizada").length;
+    return `<div class="panel"><div class="flex between"><div class="av" style="width:48px;height:48px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-weight:600;font-family:var(--serif);font-size:1.2rem">${p.nome.charAt(0)}</div>${p.status==="Ativo"?'<span class="badge2 b-green">Ativo</span>':'<span class="badge2 b-gray">Inativo</span>'}</div>
+      <h3 style="margin:12px 0 2px;font-family:var(--serif)">${escapeHtml(p.nome)}</h3>
+      <p class="muted" style="font-size:.82rem">${escapeHtml(p.queixaPrincipal||"")}</p>
+      <div class="flex between mt" style="font-size:.8rem"><span class="muted">${ses} sessões</span><span class="muted">${BRL(p.valorSessao)}/sessão</span></div>
+      <button class="btn btn-ghost btn-block mt" style="font-size:.85rem;padding:.55rem" onclick="verPront('${p.id}')">Abrir prontuário</button></div>`;
+  }).join("")||"<p class='muted'>Nenhum paciente encontrado.</p>";
+
+  // prontuário select
+  const sel=document.getElementById("selPront");
+  const cur=sel.value;
+  sel.innerHTML="<option value=''>— selecione —</option>"+pacientes.map(p=>`<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join("");
+  if(cur)sel.value=cur;
+
+  // financeiro
+  const ent=financeiro.filter(f=>f.tipo==="entrada").reduce((s,f)=>s+f.valor,0);
+  const sai=financeiro.filter(f=>f.tipo==="saida").reduce((s,f)=>s+f.valor,0);
+  document.getElementById("finEnt").textContent=BRL(ent);
+  document.getElementById("finSai").textContent=BRL(sai);
+  document.getElementById("finSaldo").textContent=BRL(ent-sai);
+  let fin=[...financeiro].sort((a,b)=>b.data.localeCompare(a.data));
+  if(fFin!=="todas")fin=fin.filter(f=>f.tipo===fFin);
+  document.getElementById("tbFin").innerHTML=fin.map(f=>`<tr>
+    <td>${fmtData(f.data)}</td><td>${escapeHtml(f.descricao)}</td><td><span class="badge2 b-gray">${escapeHtml(f.categoria)}</span></td>
+    <td>${f.tipo==="entrada"?'<span class="badge2 b-green">Entrada</span>':'<span class="badge2 b-red">Saída</span>'}</td>
+    <td style="color:${f.tipo==="entrada"?'var(--green)':'var(--red)'};font-weight:600">${f.tipo==="entrada"?'+':'−'}${BRL(f.valor)}</td>
+    <td><button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.74rem" onclick="delFin('${f.id}')">🗑️</button></td></tr>`).join("")||"<tr><td colspan=6 class='muted'>Nenhum lançamento.</td></tr>";
+
+  // recibos
+  const selR=document.getElementById("recPac");
+  selR.innerHTML=pacientes.map(p=>`<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join("");
+  const tbR=document.getElementById("tbRec");
+  if(recibos.length){document.getElementById("recVazio2").style.display="none";
+    tbR.innerHTML=[...recibos].reverse().map(r=>`<tr><td>#${String(r.numero).padStart(4,"0")}</td><td>${fmtData(r.data)}</td><td>${escapeHtml(r.pagador)}</td><td><b>${BRL(r.valor)}</b></td><td><button class="btn btn-ghost" style="padding:.3rem .8rem;font-size:.78rem" onclick='imprimirRecibo(${JSON.stringify(r)})'>Imprimir</button></td></tr>`).join("");
+  }else{tbR.innerHTML="";document.getElementById("recVazio2").style.display="block";}
+
+  renderRelatorios();
+  if(document.getElementById("selPront").value)abrePront();
+}
+
+function badgeC(s){return s==="Realizada"?'<span class="badge2 b-green">Realizada</span>':s==="Agendada"?'<span class="badge2 b-blue">Agendada</span>':'<span class="badge2 b-gray">'+s+'</span>';}
+
+// ----- Agenda actions -----
+function filtraAgenda(f,el){fAgenda=f;document.querySelectorAll("#v-agenda .seg button").forEach(b=>b.classList.remove("on"));el.classList.add("on");render();}
+async function marcarPago(id){
+  const c=consultas.find(x=>x.id===id);
+  await api("updateConsulta",{id,pago:true});
+  await api("addFinanceiro",{tipo:"entrada",data:hoje(),descricao:"Sessão — "+nomePac(c.pacienteId),categoria:"Sessões",valor:c.valor,pacienteId:c.pacienteId});
+  consultas=(await api("getConsultas",{})).data; financeiro=(await api("getFinanceiro",{})).data;
+  render(); toast("Pagamento registrado 💚");
+}
+async function marcarRealizada(id){ await api("updateConsulta",{id,status:"Realizada"}); consultas=(await api("getConsultas",{})).data; render(); toast("Consulta marcada como realizada ✓"); }
+
+// ----- Modais -----
+const modalBg=document.getElementById("modalBg");
+function abreModal(html){document.getElementById("modalBox").innerHTML=html;modalBg.classList.add("show");}
+function fecharModal(){modalBg.classList.remove("show");}
+modalBg.onclick=e=>{if(e.target===modalBg)fecharModal();};
+
+function modalConsulta(){
+  abreModal(`<button class="modal-x" onclick="fecharModal()">×</button>
+  <h2>Nova consulta</h2><p class="sub">Agende uma sessão na sua agenda.</p>
+  <div class="field"><label>Paciente</label><select id="mcPac">${pacientes.map(p=>`<option value="${p.id}">${escapeHtml(p.nome)}</option>`).join("")}</select></div>
+  <div class="row2"><div class="field"><label>Data</label><input id="mcData" type="date" value="${hoje()}"></div>
+  <div class="field"><label>Hora</label><input id="mcHora" type="time" value="09:00"></div></div>
+  <div class="row2"><div class="field"><label>Modalidade</label><select id="mcMod"><option>Online</option><option>Presencial</option></select></div>
+  <div class="field"><label>Valor (R$)</label><input id="mcValor" type="number" step="0.01" value="150"></div></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button><button class="btn btn-primary" onclick="salvarConsulta()">Agendar</button></div>`);
+  // preenche valor do paciente
+  document.getElementById("mcPac").onchange=function(){const p=pacientes.find(x=>x.id===this.value);if(p)document.getElementById("mcValor").value=p.valorSessao;};
+  document.getElementById("mcPac").onchange();
+}
+async function salvarConsulta(){
+  await api("addConsulta",{pacienteId:mcPac.value,data:mcData.value,hora:mcHora.value,modalidade:mcMod.value,valor:+mcValor.value});
+  consultas=(await api("getConsultas",{})).data; fecharModal(); render(); toast("Consulta agendada 📅");
+}
+
+function modalPaciente(p){
+  const e=p||{};
+  abreModal(`<button class="modal-x" onclick="fecharModal()">×</button>
+  <h2>${p?'Editar':'Novo'} paciente</h2><p class="sub">Dados de cadastro e prontuário.</p>
+  <div class="field"><label>Nome completo</label><input id="mpNome" value="${escapeHtml(e.nome||'')}"></div>
+  <div class="row2"><div class="field"><label>Nascimento</label><input id="mpNasc" type="date" value="${e.nascimento||''}"></div>
+  <div class="field"><label>Telefone</label><input id="mpTel" value="${escapeHtml(e.telefone||'')}"></div></div>
+  <div class="row2"><div class="field"><label>E-mail / usuário</label><input id="mpEmail" value="${escapeHtml(e.email||'')}"></div>
+  <div class="field"><label>Valor da sessão</label><input id="mpValor" type="number" step="0.01" value="${e.valorSessao||150}"></div></div>
+  <div class="field"><label>Queixa principal</label><input id="mpQ" value="${escapeHtml(e.queixaPrincipal||'')}"></div>
+  <div class="field"><label>O que motivou a consulta</label><textarea id="mpMot">${escapeHtml(e.motivoConsulta||'')}</textarea></div>
+  <div class="field"><label>Medicação em uso</label><input id="mpMed" value="${escapeHtml(e.medicacao||'')}" placeholder="— se não houver"></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button><button class="btn btn-primary" onclick="salvarPaciente('${e.id||''}')">Salvar</button></div>`);
+}
+async function salvarPaciente(id){
+  const d={nome:mpNome.value.trim(),nascimento:mpNasc.value,telefone:mpTel.value,email:mpEmail.value,valorSessao:+mpValor.value,
+    queixaPrincipal:mpQ.value,motivoConsulta:mpMot.value,medicacao:mpMed.value||"—"};
+  if(!d.nome)return toast("Informe o nome.");
+  if(id){await api("updatePaciente",{id,...d});}else{d.inicio=hoje();await api("addPaciente",d);}
+  pacientes=(await api("getPacientes",{})).data; fecharModal(); render(); toast("Paciente salvo 👤");
+}
+
+function modalFin(){
+  abreModal(`<button class="modal-x" onclick="fecharModal()">×</button>
+  <h2>Novo lançamento</h2><p class="sub">Registre uma entrada ou saída.</p>
+  <div class="field"><label>Tipo</label><select id="mfTipo"><option value="entrada">Entrada (receita)</option><option value="saida">Saída (despesa)</option></select></div>
+  <div class="row2"><div class="field"><label>Data</label><input id="mfData" type="date" value="${hoje()}"></div>
+  <div class="field"><label>Valor (R$)</label><input id="mfValor" type="number" step="0.01" placeholder="0,00"></div></div>
+  <div class="field"><label>Descrição</label><input id="mfDesc" placeholder="Ex.: Sessão — Maria"></div>
+  <div class="field"><label>Categoria</label><input id="mfCat" placeholder="Ex.: Sessões, Ferramentas, Aluguel..." list="cats"><datalist id="cats"><option>Sessões</option><option>Ferramentas</option><option>Formação</option><option>Aluguel</option><option>Impostos</option><option>Marketing</option></datalist></div>
+  <div class="modal-actions"><button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button><button class="btn btn-primary" onclick="salvarFin()">Lançar</button></div>`);
+}
+async function salvarFin(){
+  if(!mfValor.value)return toast("Informe o valor.");
+  await api("addFinanceiro",{tipo:mfTipo.value,data:mfData.value,valor:+mfValor.value,descricao:mfDesc.value||"Lançamento",categoria:mfCat.value||"Outros",pacienteId:""});
+  financeiro=(await api("getFinanceiro",{})).data; fecharModal(); render(); toast("Lançamento registrado 💰");
+}
+function filtraFin(f,el){fFin=f;document.querySelectorAll("#v-financeiro .seg button").forEach(b=>b.classList.remove("on"));el.classList.add("on");render();}
+async function delFin(id){await api("delFinanceiro",{id});financeiro=(await api("getFinanceiro",{})).data;render();toast("Lançamento removido");}
+
+// ----- Prontuário -----
+function verPront(id){go('prontuario',document.querySelector('[onclick*=prontuario]'));document.getElementById("selPront").value=id;abrePront();}
+async function abrePront(){
+  const id=document.getElementById("selPront").value;
+  const cont=document.getElementById("prontConteudo");
+  if(!id){cont.innerHTML="<div class='empty'><div class='e'>📋</div>Selecione um paciente para ver o prontuário.</div>";return;}
+  const p=pacientes.find(x=>x.id===id);
+  const cs=consultas.filter(c=>c.pacienteId===id);
+  const an=(await api("getAnotacoes",{pacienteId:id})).data||[];
+  cont.innerHTML=`
+  <div class="grid g3 mb">
+    <div class="stat terra"><div class="ic">🗓️</div><div class="lbl">Em terapia desde</div><div class="val" style="font-size:1.2rem">${fmtData(p.inicio)}</div></div>
+    <div class="stat green"><div class="ic">✅</div><div class="lbl">Sessões realizadas</div><div class="val">${cs.filter(c=>c.status==="Realizada").length}</div></div>
+    <div class="stat blue"><div class="ic">💰</div><div class="lbl">Valor da sessão</div><div class="val" style="font-size:1.3rem">${BRL(p.valorSessao)}</div></div>
+  </div>
+  <div class="grid g2 mb">
+    <div class="panel">
+      <h3><span class="t">📇 Dados clínicos</span> <button class="btn btn-ghost" style="padding:.3rem .8rem;font-size:.78rem" onclick='modalPaciente(${JSON.stringify(p)})'>Editar</button></h3>
+      <p><b>Nome:</b> ${escapeHtml(p.nome)} (${idade(p.nascimento)})</p>
+      <p><b>Contato:</b> ${escapeHtml(p.telefone)} · ${escapeHtml(p.email||"")}</p>
+      <p><b>Queixa principal:</b> ${escapeHtml(p.queixaPrincipal||"—")}</p>
+      <p><b>Motivo da consulta:</b> ${escapeHtml(p.motivoConsulta||"—")}</p>
+      <p><b>Medicação em uso:</b> ${escapeHtml(p.medicacao||"—")}</p>
+    </div>
+    <div class="panel">
+      <h3><span class="t">📝 Nova anotação de sessão</span></h3>
+      <div class="field"><label>Título</label><input id="anTit" placeholder="Ex.: Sessão 25 — Crenças centrais"></div>
+      <div class="field"><label>Anotações</label><textarea id="anTxt" style="min-height:120px" placeholder="Evolução, intervenções, tarefas combinadas..."></textarea></div>
+      <button class="btn btn-primary" onclick="salvarAnotacao('${id}')">Salvar anotação</button>
+      <p class="muted mt" style="font-size:.76rem">🔒 Anotações clínicas são de acesso exclusivo da psicóloga (sigilo profissional).</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h3><span class="t">🗒️ Histórico de anotações</span></h3>
+    <div class="tl">${an.length?[...an].sort((a,b)=>b.data.localeCompare(a.data)).map(a=>`<div class="tl-item"><div class="dt">${fmtData(a.data)}</div><h4>${escapeHtml(a.titulo)}</h4><p>${escapeHtml(a.texto)}</p></div>`).join(""):"<p class='muted'>Nenhuma anotação ainda.</p>"}</div>
+  </div>`;
+}
+async function salvarAnotacao(id){
+  if(!anTit.value.trim())return toast("Dê um título à anotação.");
+  await api("addAnotacao",{pacienteId:id,data:hoje(),titulo:anTit.value.trim(),texto:anTxt.value.trim()});
+  anotacoes=(await api("getAnotacoes",{})).data; abrePront(); toast("Anotação salva 📝");
+}
+
+// ----- Recibos -----
+function preencheRec(){const p=pacientes.find(x=>x.id===recPac.value);if(p)recValor.value=p.valorSessao;}
+async function emitirRecibo(){
+  const p=pacientes.find(x=>x.id===recPac.value);
+  if(!recValor.value)return toast("Informe o valor.");
+  const r=(await api("addRecibo",{pagador:p.nome,pacienteId:p.id,cpf:recCpf.value,valor:+recValor.value,referente:recRef.value,competencia:recComp.value,data:recData.value||hoje()})).recibo;
+  recibos=(await api("getRecibos",{})).data; render(); toast("Recibo nº "+String(r.numero).padStart(4,"0")+" emitido 🧾");
+  imprimirRecibo(r);
+}
+
+// ----- Relatórios -----
+function renderRelatorios(){
+  const realizadas=consultas.filter(c=>c.status==="Realizada");
+  const fat=financeiro.filter(f=>f.tipo==="entrada").reduce((s,f)=>s+f.valor,0);
+  document.getElementById("rFat").textContent=BRL(fat);
+  document.getElementById("rSes").textContent=realizadas.length;
+  document.getElementById("rTicket").textContent=realizadas.length?BRL(fat/financeiro.filter(f=>f.tipo==="entrada").length):"—";
+  document.getElementById("rReceber").textContent=BRL(consultas.filter(c=>!c.pago&&c.status!=="Cancelada").reduce((s,c)=>s+c.valor,0));
+  // receita por mês
+  const meses={};
+  financeiro.filter(f=>f.tipo==="entrada").forEach(f=>{const m=f.data.slice(0,7);meses[m]=(meses[m]||0)+f.valor;});
+  const keys=Object.keys(meses).sort();
+  const max=Math.max(...Object.values(meses),1);
+  document.getElementById("rChart").innerHTML=keys.length?keys.map(m=>`<div class="bar" style="height:${meses[m]/max*100}%" title="${m}: ${BRL(meses[m])}"><small>${m.slice(5)}/${m.slice(2,4)}</small></div>`).join(""):"<p class='muted'>Sem dados.</p>";
+  // top pacientes
+  const porPac={};
+  financeiro.filter(f=>f.tipo==="entrada"&&f.pacienteId).forEach(f=>{porPac[f.pacienteId]=(porPac[f.pacienteId]||0)+f.valor;});
+  document.getElementById("rTop").innerHTML=Object.entries(porPac).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`<tr><td>${nomePac(id)}</td><td>${consultas.filter(c=>c.pacienteId===id&&c.status==="Realizada").length}</td><td><b>${BRL(v)}</b></td></tr>`).join("")||"<tr><td colspan=3 class='muted'>Sem dados.</td></tr>";
+  // IR por pagador (ano atual)
+  const ano=hoje().slice(0,4);
+  const ir={};
+  financeiro.filter(f=>f.tipo==="entrada"&&f.pacienteId&&f.data.startsWith(ano)).forEach(f=>{ir[f.pacienteId]=(ir[f.pacienteId]||0)+f.valor;});
+  document.getElementById("rIR").innerHTML=Object.entries(ir).map(([id,v])=>`<tr><td>${nomePac(id)}</td><td><b>${BRL(v)}</b></td></tr>`).join("")||"<tr><td colspan=2 class='muted'>Sem dados.</td></tr>";
+}
+carregar();
+</script>
+</body>
+</html>

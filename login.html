@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar — Jocelane Kadja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="assets/profile.jpg">
+<style>
+  body{background:linear-gradient(135deg,#f5ece1,#efe2d2);min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login-wrap{width:100%;max-width:440px}
+  .back{display:inline-flex;align-items:center;gap:.4rem;color:var(--ink-soft);font-size:.9rem;margin-bottom:20px}
+  .login-card{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:40px;border:1px solid var(--line)}
+  .login-card .brand{text-align:center;margin-bottom:24px}
+  .login-card .brand img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--terra-soft);margin:0 auto 12px}
+  .login-card .brand h1{font-size:1.5rem}
+  .login-card .brand small{color:var(--terra);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;font-size:.7rem}
+  .seg{display:flex;background:var(--sand-2);border-radius:14px;padding:5px;gap:5px;margin-bottom:22px}
+  .seg button{flex:1;border:none;background:none;padding:.7rem;border-radius:10px;font-family:var(--sans);font-weight:600;font-size:.9rem;cursor:pointer;color:var(--ink-soft);transition:.2s}
+  .seg button.on{background:#fff;color:var(--terra);box-shadow:var(--shadow-sm)}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px}
+  .field input{width:100%;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-family:var(--sans);font-size:.95rem;transition:.2s}
+  .field input:focus{outline:none;border-color:var(--terra)}
+  .err{background:var(--red-soft);color:var(--red);padding:.7rem 1rem;border-radius:10px;font-size:.85rem;margin-bottom:14px;display:none}
+  .err.show{display:block}
+  .hint{background:var(--sand);border:1px dashed var(--line);border-radius:12px;padding:.9rem 1rem;font-size:.8rem;color:var(--ink-soft);margin-top:18px;line-height:1.6}
+  .hint b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <a href="index.html" class="back">← Voltar ao site</a>
+  <div class="login-card">
+    <div class="brand">
+      <img src="assets/profile.jpg" alt="Jocelane Kadja">
+      <h1>Área Exclusiva</h1>
+      <small>Jocelane Kadja · CRP 13/8243</small>
+    </div>
+    <div class="seg">
+      <button id="segPac" class="on" onclick="setPerfil('paciente')">🧑‍🤝‍🧑 Paciente</button>
+      <button id="segPsi" onclick="setPerfil('psicologa')">👩‍⚕️ Psicóloga</button>
+    </div>
+    <div class="err" id="err"></div>
+    <form id="form">
+      <div class="field"><label>Usuário</label><input id="email" autocomplete="username" placeholder="seu usuário"></div>
+      <div class="field"><label>Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="••••"></div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Entrar</button>
+    </form>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+let perfil = new URLSearchParams(location.search).get("perfil") || "paciente";
+function setPerfil(p){
+  perfil=p;
+  segPac.classList.toggle("on",p==="paciente");
+  segPsi.classList.toggle("on",p==="psicologa");
+  document.getElementById("email").value = p==="psicologa"?"jocelane":"mariana";
+  document.getElementById("senha").value = "1234";
+  hint.innerHTML = p==="psicologa"
+    ? "<b>Demonstração:</b> usuário <b>jocelane</b> · senha <b>1234</b>"
+    : "<b>Demonstração:</b> usuário <b>mariana</b> · senha <b>1234</b>";
+}
+setPerfil(perfil);
+document.getElementById("form").onsubmit = async (e)=>{
+  e.preventDefault();
+  const r = await api("login",{email:email.value.trim(),senha:senha.value,perfil});
+  if(r.ok){
+    Session.set({...r.user, token:r.token});
+    location.href = perfil==="psicologa" ? "portal-psicologa.html" : "portal-paciente.html";
+  }else{
+    const e2=document.getElementById("err"); e2.textContent=r.erro; e2.classList.add("show");
+  }
+};
+</script>
+</body>
+</html>
